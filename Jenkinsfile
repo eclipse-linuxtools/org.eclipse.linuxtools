@@ -14,7 +14,7 @@ kind: Pod
 spec:
   containers:
   - name: container
-    image: akurtakov/linuxtools-build-test-dependencies:f44
+    image: akurtakov/linuxtools-build-test-dependencies:f45
     imagePullPolicy: "IfNotPresent"
     tty: true
     command: [ "cat" ]
@@ -65,9 +65,7 @@ spec:
 			steps {
 				container('container') {
 				withCredentials([file(credentialsId: 'secret-subkeys.asc', variable: 'KEYRING'),string(credentialsId: 'gpg-passphrase', variable: 'MAVEN_GPG_PASSPHRASE') ]) {
-					wrap([$class: 'Xvnc', useXauthority: true]) {
-						sh '''mvn -e -s /home/jenkins/.m2/settings.xml -Dmaven.repo.local=/home/jenkins/.m2/repository -Psign -Dmaven.test.failure.ignore=true -ntp -Ddash.fail=true -Dtycho.pgp.signer.bc.secretKeys="${KEYRING}" clean verify'''
-					}
+					sh '''with-mutter mvn -e -s /home/jenkins/.m2/settings.xml -Dmaven.repo.local=/home/jenkins/.m2/repository -Psign -Dmaven.test.failure.ignore=true -ntp -Ddash.fail=true -Dtycho.pgp.signer.bc.secretKeys="${KEYRING}" clean verify'''
 				}}
 			}
 			post {	
