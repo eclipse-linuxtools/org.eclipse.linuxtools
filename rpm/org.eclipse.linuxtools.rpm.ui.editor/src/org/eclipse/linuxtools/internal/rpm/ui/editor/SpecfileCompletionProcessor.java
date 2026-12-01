@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2019 Alphonse Van Assche and others.
+ * Copyright (c) 2007, 2026 Alphonse Van Assche and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -42,6 +42,7 @@ import org.eclipse.linuxtools.rpm.ui.editor.parser.Specfile;
 import org.eclipse.linuxtools.rpm.ui.editor.parser.SpecfileDefine;
 import org.eclipse.linuxtools.rpm.ui.editor.parser.SpecfileParser;
 import org.eclipse.linuxtools.rpm.ui.editor.parser.SpecfileSection;
+import org.eclipse.text.templates.ContextTypeRegistry;
 
 /**
  * Content assist processor.
@@ -279,17 +280,18 @@ public class SpecfileCompletionProcessor implements IContentAssistProcessor {
 	 * @return a TemplateContextType
 	 */
 	private TemplateContextType getContextType(Specfile specfile, int offset) {
+		ContextTypeRegistry registry = Activator.getDefault().getContextTypeRegistry();
 		List<SpecfileSection> elements = specfile.getSections();
 		if (elements.isEmpty() || offset < elements.get(0).getLineEndPosition()) {
-			return Activator.getDefault().getContextTypeRegistry().getContextType(PREAMBLE_SECTION_TEMPLATE);
+			return registry.getContextType(PREAMBLE_SECTION_TEMPLATE);
 		} else if (elements.size() == 1 || offset < elements.get(1).getLineEndPosition()) {
-			return Activator.getDefault().getContextTypeRegistry().getContextType(PRE_SECTION_TEMPLATE);
+			return registry.getContextType(PRE_SECTION_TEMPLATE);
 		} else if (elements.size() == 2 || offset < elements.get(2).getLineEndPosition()) {
-			return Activator.getDefault().getContextTypeRegistry().getContextType(BUILD_SECTION_TEMPLATE);
+			return registry.getContextType(BUILD_SECTION_TEMPLATE);
 		} else if (elements.size() == 3 || offset < elements.get(3).getLineEndPosition()) {
-			return Activator.getDefault().getContextTypeRegistry().getContextType(INSTALL_SECTION_TEMPLATE);
+			return registry.getContextType(INSTALL_SECTION_TEMPLATE);
 		} else {
-			return Activator.getDefault().getContextTypeRegistry().getContextType(CHANGELOG_SECTION_TEMPLATE);
+			return registry.getContextType(CHANGELOG_SECTION_TEMPLATE);
 		}
 
 	}
