@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2018 Red Hat, Inc.
+ * Copyright (c) 2009, 2026 Red Hat, Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -41,7 +41,6 @@ import org.eclipse.ui.console.IConsoleManager;
 import org.eclipse.ui.console.MessageConsole;
 import org.eclipse.ui.console.MessageConsoleStream;
 import org.eclipse.ui.handlers.HandlerUtil;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 /**
  * Manually invoke rpmlint action, which prints the output of rpmlint execution
@@ -83,8 +82,8 @@ public class RunRpmlintAction extends AbstractHandler {
 	}
 
 	private static void runRpmlint(String location) {
-		String rpmlintPath = new ScopedPreferenceStore(InstanceScope.INSTANCE, Activator.PLUGIN_ID)
-				.getString(PreferenceConstants.P_RPMLINT_PATH);
+		String rpmlintPath = InstanceScope.INSTANCE.getNode(Activator.PLUGIN_ID)
+				.get(PreferenceConstants.P_RPMLINT_PATH, PreferenceConstants.DP_RPMLINT_PATH);
 		try {
 			if (Files.exists(Paths.get(rpmlintPath))) {
 				String output = Utils.runCommandToString(rpmlintPath, "-i", location); //$NON-NLS-1$

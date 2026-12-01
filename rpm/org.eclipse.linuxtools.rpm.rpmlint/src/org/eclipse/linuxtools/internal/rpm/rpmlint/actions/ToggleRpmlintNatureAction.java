@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2018 Red Hat, Inc.
+ * Copyright (c) 2009, 2026 Red Hat, Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -31,7 +31,6 @@ import org.eclipse.linuxtools.internal.rpm.rpmlint.builder.RpmlintNature;
 import org.eclipse.linuxtools.internal.rpm.rpmlint.preferences.PreferenceConstants;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.handlers.HandlerUtil;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 /**
  * Toggle rpmlint nature for the given project. As a result this
@@ -63,8 +62,8 @@ public class ToggleRpmlintNatureAction extends AbstractHandler {
 	 * @param project The project on which to toggle the nature.
 	 */
 	private static void toggleNature(IProject project) {
-		String rpmlintPath = new ScopedPreferenceStore(InstanceScope.INSTANCE, Activator.PLUGIN_ID)
-				.getString(PreferenceConstants.P_RPMLINT_PATH);
+		String rpmlintPath = InstanceScope.INSTANCE.getNode(Activator.PLUGIN_ID)
+				.get(PreferenceConstants.P_RPMLINT_PATH, PreferenceConstants.DP_RPMLINT_PATH);
 		if (!Files.exists(Paths.get(rpmlintPath))) {
 			IStatus warning = Status.warning(Messages.RunRpmlintAction_1);
 			ErrorDialog.openError(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell(),
