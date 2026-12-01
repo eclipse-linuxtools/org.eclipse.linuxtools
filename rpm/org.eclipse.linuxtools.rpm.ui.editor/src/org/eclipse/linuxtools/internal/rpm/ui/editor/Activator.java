@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2021 Red Hat, Inc.
+ * Copyright (c) 2007, 2026 Red Hat, Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -25,7 +25,6 @@ import java.util.List;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.resource.ImageRegistry;
 import org.eclipse.jface.resource.ResourceLocator;
-import org.eclipse.jface.text.templates.ContextTypeRegistry;
 import org.eclipse.jface.text.templates.persistence.TemplateStore;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.ui.editors.text.templates.ContributionContextTypeRegistry;
@@ -142,7 +141,7 @@ public class Activator extends AbstractUIPlugin {
 		return rpmGroups;
 	}
 
-	public ContextTypeRegistry getContextTypeRegistry() {
+	public ContributionContextTypeRegistry getContextTypeRegistry() {
 		if (fContextTypeRegistry == null) {
 			fContextTypeRegistry = new ContributionContextTypeRegistry();
 			fContextTypeRegistry.addContextType("org.eclipse.linuxtools.rpm.ui.editor.preambleSection"); //$NON-NLS-1$
