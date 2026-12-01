@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2024 Red Hat Inc.
+ * Copyright (c) 2007, 2026 Red Hat Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -20,8 +20,8 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Locale;
 
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
-import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.BadPositionCategoryException;
 import org.eclipse.jface.text.IDocument;
@@ -36,7 +36,6 @@ import org.eclipse.linuxtools.internal.rpm.ui.editor.scanners.SpecfilePartitionS
 import org.eclipse.linuxtools.rpm.ui.editor.parser.Specfile;
 import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.PlatformUI;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.osgi.framework.FrameworkUtil;
 
 public class SpecfileChangelogFormatter implements IFormatterChangeLogContrib {
@@ -44,8 +43,8 @@ public class SpecfileChangelogFormatter implements IFormatterChangeLogContrib {
 	public final SimpleDateFormat SIMPLE_DATE_FORMAT = new SimpleDateFormat("EEE MMM d yyyy"); //$NON-NLS-1$
 	private static final String EMPTY_STRING = ""; //$NON-NLS-1$
 	private IEditorPart changelog;
-	private IPreferenceStore store = new ScopedPreferenceStore(InstanceScope.INSTANCE,
-			FrameworkUtil.getBundle(SpecfileChangelogFormatter.class).getSymbolicName());
+	private final IEclipsePreferences prefs = InstanceScope.INSTANCE
+			.getNode(FrameworkUtil.getBundle(SpecfileChangelogFormatter.class).getSymbolicName());
 
 	@Override
 	public String formatDateLine(String authorName, String authorEmail) {
@@ -62,7 +61,8 @@ public class SpecfileChangelogFormatter implements IFormatterChangeLogContrib {
 		dateLine = MessageFormat.format("* {0} {1} <{2}> {3}{4}-{5}", formatTodaysDate(), authorName, //$NON-NLS-1$
 				authorEmail, epoch, version, release);
 
-		String format = store.getString(PreferenceConstants.P_CHANGELOG_ENTRY_FORMAT);
+		String format = prefs.get(PreferenceConstants.P_CHANGELOG_ENTRY_FORMAT,
+				PreferenceConstants.DP_CHANGELOG_ENTRY_FORMAT);
 		if (format.equals(PreferenceConstants.P_CHANGELOG_ENTRY_FORMAT_VERSIONED_WITH_SEPARATOR)) {
 			dateLine = MessageFormat.format("* {0} {1} <{2}> - {3}{4}-{5}", formatTodaysDate(), //$NON-NLS-1$
 					authorName, authorEmail, epoch, version, release);
@@ -90,7 +90,8 @@ public class SpecfileChangelogFormatter implements IFormatterChangeLogContrib {
 		cal.setTime(new Date());
 		// Get default locale
 		Locale defaultLocale = Locale.getDefault();
-		Locale.setDefault(Locale.of(store.getString(PreferenceConstants.P_CHANGELOG_LOCAL)));
+		Locale.setDefault(Locale.of(prefs.get(PreferenceConstants.P_CHANGELOG_LOCAL,
+				PreferenceConstants.DP_CHANGELOG_LOCAL)));
 		String date = SIMPLE_DATE_FORMAT.format(new Date());
 		Locale.setDefault(defaultLocale);
 		return date;

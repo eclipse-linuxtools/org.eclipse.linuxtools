@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2023 IBM Corporation and others.
+ * Copyright (c) 2011, 2026 IBM Corporation and others.
  * 
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -18,8 +18,8 @@ import org.eclipse.core.resources.ProjectScope;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtensionPoint;
 import org.eclipse.core.runtime.Platform;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.linuxtools.tools.launch.core.LaunchCoreConstants;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 /**
  * Class used to get information provided in Linux Tools Path Property Page.
@@ -81,30 +81,13 @@ public class LinuxtoolsPathProperty {
 			return ""; //$NON-NLS-1$
 		}
 
-		ScopedPreferenceStore store = new ScopedPreferenceStore(new ProjectScope(project),
-				LaunchCoreConstants.PLUGIN_ID);
+		IEclipsePreferences prefs = new ProjectScope(project).getNode(LaunchCoreConstants.PLUGIN_ID);
 
 		// If the value is not stored we use the default
-		boolean systemPathSelected;
-		if (store.contains(LaunchCoreConstants.LINUXTOOLS_PATH_SYSTEM_NAME)) {
-			systemPathSelected = store.getBoolean(LaunchCoreConstants.LINUXTOOLS_PATH_SYSTEM_NAME);
-		} else {
-			systemPathSelected = getLinuxtoolsPathSystemDefault();
-		}
-
-		if (systemPathSelected) {
+		if (prefs.getBoolean(LaunchCoreConstants.LINUXTOOLS_PATH_SYSTEM_NAME, getLinuxtoolsPathSystemDefault())) {
 			return ""; //$NON-NLS-1$
 		}
-
-		String path = null;
-		if (store.contains(LaunchCoreConstants.LINUXTOOLS_PATH_NAME)) {
-			path = store.getString(LaunchCoreConstants.LINUXTOOLS_PATH_NAME);
-		}
-
-		if (path == null) {
-			return getLinuxtoolsPathDefault();
-		}
-		return path;
+		return prefs.get(LaunchCoreConstants.LINUXTOOLS_PATH_NAME, getLinuxtoolsPathDefault());
 	}
 
 	public String getLinuxtoolsPrefix(IProject project) {
@@ -112,18 +95,8 @@ public class LinuxtoolsPathProperty {
 			return ""; //$NON-NLS-1$
 		}
 
-		ScopedPreferenceStore store = new ScopedPreferenceStore(new ProjectScope(project),
-				LaunchCoreConstants.PLUGIN_ID);
-
-		String prefix = null;
-		if (store.contains(LaunchCoreConstants.LINUXTOOLS_PREFIX_NAME)) {
-			prefix = store.getString(LaunchCoreConstants.LINUXTOOLS_PREFIX_NAME);
-		}
-
-		if (prefix == null) {
-			return getLinuxtoolsPrefixDefault();
-		}
-		return prefix;
+		return new ProjectScope(project).getNode(LaunchCoreConstants.PLUGIN_ID)
+				.get(LaunchCoreConstants.LINUXTOOLS_PREFIX_NAME, getLinuxtoolsPrefixDefault());
 	}
 
 	public String getLinuxtoolsPathDefault() {

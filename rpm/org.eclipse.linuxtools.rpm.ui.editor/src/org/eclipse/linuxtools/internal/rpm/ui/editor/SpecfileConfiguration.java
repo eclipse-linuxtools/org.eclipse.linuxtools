@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2018 Red Hat Inc.
+ * Copyright (c) 2007, 2026 Red Hat Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -20,8 +20,8 @@ import java.util.Map;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IAdaptable;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
-import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.jface.text.DefaultInformationControl;
 import org.eclipse.jface.text.DefaultLineTracker;
 import org.eclipse.jface.text.IAutoEditStrategy;
@@ -44,7 +44,6 @@ import org.eclipse.linuxtools.internal.rpm.ui.editor.preferences.PreferenceConst
 import org.eclipse.linuxtools.internal.rpm.ui.editor.scanners.SpecfilePartitionScanner;
 import org.eclipse.ui.editors.text.EditorsUI;
 import org.eclipse.ui.editors.text.TextSourceViewerConfiguration;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.eclipse.ui.texteditor.HyperlinkDetectorDescriptor;
 import org.eclipse.ui.texteditor.HyperlinkDetectorRegistry;
 import org.osgi.framework.FrameworkUtil;
@@ -52,8 +51,8 @@ import org.osgi.framework.FrameworkUtil;
 public class SpecfileConfiguration extends TextSourceViewerConfiguration {
 	private SpecfileDoubleClickStrategy doubleClickStrategy;
 	private SpecfileEditor editor;
-	private IPreferenceStore store = new ScopedPreferenceStore(InstanceScope.INSTANCE,
-			FrameworkUtil.getBundle(SpecfileConfiguration.class).getSymbolicName());
+	private final IEclipsePreferences prefs = InstanceScope.INSTANCE
+			.getNode(FrameworkUtil.getBundle(SpecfileConfiguration.class).getSymbolicName());
 
 	public SpecfileConfiguration(SpecfileEditor editor) {
 		this.editor = editor;
@@ -162,11 +161,12 @@ public class SpecfileConfiguration extends TextSourceViewerConfiguration {
 	}
 
 	private int getTabSize() {
-		return store.getInt(PreferenceConstants.P_NBR_OF_SPACES_FOR_TAB);
+		return prefs.getInt(PreferenceConstants.P_NBR_OF_SPACES_FOR_TAB,
+				Integer.parseInt(PreferenceConstants.DP_NBR_OF_SPACES_FOR_TAB));
 	}
 
 	private boolean isTabConversionEnabled() {
-		return store.getBoolean(PreferenceConstants.P_SPACES_FOR_TABS);
+		return prefs.getBoolean(PreferenceConstants.P_SPACES_FOR_TABS, PreferenceConstants.DP_SPACES_FOR_TABS);
 	}
 
 	@Override

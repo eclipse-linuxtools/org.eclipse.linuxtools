@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2018 Alphonse Van Assche and others.
+ * Copyright (c) 2007, 2026 Alphonse Van Assche and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -33,7 +33,6 @@ import org.eclipse.linuxtools.internal.rpm.rpmlint.builder.RpmlintBuilder;
 import org.eclipse.linuxtools.internal.rpm.rpmlint.preferences.PreferenceConstants;
 import org.eclipse.linuxtools.internal.rpm.rpmlint.resolutions.RpmlintMarkerResolutionGenerator;
 import org.eclipse.linuxtools.rpm.core.utils.Utils;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 /**
  * Parser for rpmlint output.
@@ -53,8 +52,8 @@ public class RpmlintParser {
 	 * @return a <code>RpmlintItem</code> ArrayList.
 	 */
 	public static List<RpmlintItem> parseVisisted(List<String> visitedResources) {
-		String rpmlintPath = new ScopedPreferenceStore(InstanceScope.INSTANCE, Activator.PLUGIN_ID)
-				.getString(PreferenceConstants.P_RPMLINT_PATH);
+		String rpmlintPath = InstanceScope.INSTANCE.getNode(Activator.PLUGIN_ID)
+				.get(PreferenceConstants.P_RPMLINT_PATH, PreferenceConstants.DP_RPMLINT_PATH);
 		/*
 		 * It's fine to fail silently if rpmlint is not installed as the actual user
 		 * messages and etc. are displayed by the ui code and this is just a guard if we
@@ -263,8 +262,8 @@ public class RpmlintParser {
 		BufferedInputStream in = null;
 		int i = 2;
 		String[] cmd = new String[visitedResources.size() + i];
-		cmd[0] = new ScopedPreferenceStore(InstanceScope.INSTANCE, Activator.PLUGIN_ID)
-				.getString(PreferenceConstants.P_RPMLINT_PATH);
+		cmd[0] = InstanceScope.INSTANCE.getNode(Activator.PLUGIN_ID)
+				.get(PreferenceConstants.P_RPMLINT_PATH, PreferenceConstants.DP_RPMLINT_PATH);
 		cmd[1] = "-i"; //$NON-NLS-1$
 		for (String resource : visitedResources) {
 			cmd[i] = resource;
@@ -313,10 +312,10 @@ public class RpmlintParser {
 	private static int getMixedUseOfTabsAndSpaces(String refferedContent) {
 		int lineNbr = -1;
 		if (refferedContent.indexOf("(spaces: line") > -1) { //$NON-NLS-1$
-			String tabsAndSpacesPref = new ScopedPreferenceStore(InstanceScope.INSTANCE, Activator.PLUGIN_ID)
-					.getString(PreferenceConstants.P_RPMLINT_TABS_AND_SPACES);
+			String tabsAndSpacesPref = InstanceScope.INSTANCE.getNode(Activator.PLUGIN_ID)
+					.get(PreferenceConstants.P_RPMLINT_TABS_AND_SPACES, PreferenceConstants.P_RPMLINT_SPACES);
 			String[] spacesAndTabs = refferedContent.split("line"); //$NON-NLS-1$
-			if (tabsAndSpacesPref == PreferenceConstants.P_RPMLINT_SPACES) {
+			if (PreferenceConstants.P_RPMLINT_SPACES.equals(tabsAndSpacesPref)) {
 				lineNbr = Integer.parseInt(spacesAndTabs[1].split(",")[0].trim()); //$NON-NLS-1$
 			} else {
 				lineNbr = Integer.parseInt(spacesAndTabs[2].replaceFirst("\\)", EMPTY_STRING).trim()); //$NON-NLS-1$

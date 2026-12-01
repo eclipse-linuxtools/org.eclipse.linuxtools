@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2018 Red Hat, Inc.
+ * Copyright (c) 2012, 2026 Red Hat, Inc.
  * 
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -29,12 +29,12 @@ import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtensionPoint;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.core.runtime.preferences.ConfigurationScope;
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.linuxtools.internal.profiling.launch.ProfileLaunchPlugin;
 import org.eclipse.linuxtools.internal.profiling.launch.provider.ProviderProfileConstants;
 import org.eclipse.linuxtools.profiling.launch.ProfileLaunchConfigurationTabGroup;
 import org.eclipse.linuxtools.profiling.launch.ProfileLaunchShortcut;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 
 /**
  * This class has various methods to access relevant information from
@@ -473,11 +473,11 @@ public class ProviderFramework {
                         IResource resource = resources[i];
                         if (resource instanceof IProject) {
                             IProject project = (IProject)resource;
-                            ScopedPreferenceStore store = new ScopedPreferenceStore(new ProjectScope(project),
-                                    ProviderProfileConstants.PLUGIN_ID);
-                            boolean use_project_settings = store.getBoolean(ProviderProfileConstants.USE_PROJECT_SETTINGS + type);
+                            IEclipsePreferences prefs = new ProjectScope(project)
+                                    .getNode(ProviderProfileConstants.PLUGIN_ID);
+                            boolean use_project_settings = prefs.getBoolean(ProviderProfileConstants.USE_PROJECT_SETTINGS + type, false);
                             if (use_project_settings) {
-                                String provider = store.getString(ProviderProfileConstants.PREFS_KEY + type);
+                                String provider = prefs.get(ProviderProfileConstants.PREFS_KEY + type, ""); //$NON-NLS-1$
                                 if (!provider.isEmpty())
                                     providerId = provider;
                             }

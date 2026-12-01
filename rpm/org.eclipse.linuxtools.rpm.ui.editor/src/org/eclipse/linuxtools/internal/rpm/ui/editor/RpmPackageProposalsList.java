@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2007, 2018 Alphonse Van Assche and others.
+ * Copyright (c) 2007, 2026 Alphonse Van Assche and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -28,11 +28,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
-import org.eclipse.jface.preference.IPreferenceStore;
 import org.eclipse.linuxtools.internal.rpm.ui.editor.preferences.PreferenceConstants;
 import org.eclipse.linuxtools.rpm.core.utils.Utils;
-import org.eclipse.ui.preferences.ScopedPreferenceStore;
 import org.osgi.framework.FrameworkUtil;
 
 /**
@@ -41,11 +40,12 @@ import org.osgi.framework.FrameworkUtil;
  */
 public class RpmPackageProposalsList {
 	private final Set<String> list = new HashSet<>();
-	private IPreferenceStore store = new ScopedPreferenceStore(InstanceScope.INSTANCE,
-			FrameworkUtil.getBundle(RpmPackageProposalsList.class).getSymbolicName());
+	private final IEclipsePreferences prefs = InstanceScope.INSTANCE
+			.getNode(FrameworkUtil.getBundle(RpmPackageProposalsList.class).getSymbolicName());
 
 	public RpmPackageProposalsList() {
-		String rpmpkgsFile = store.getString(PreferenceConstants.P_RPM_LIST_FILEPATH);
+		String rpmpkgsFile = prefs.get(PreferenceConstants.P_RPM_LIST_FILEPATH,
+				PreferenceConstants.DP_RPM_LIST_FILEPATH);
 		if (Files.exists(Paths.get(rpmpkgsFile))) {
 			try {
 				Set<String> newList = RpmPackageBuildProposalsJob.getPackages();
@@ -63,7 +63,8 @@ public class RpmPackageProposalsList {
 	}
 
 	public List<String[]> getProposals(String prefix) {
-		int rpmpkgsMaxProposals = store.getInt(PreferenceConstants.P_RPM_LIST_MAX_PROPOSALS);
+		int rpmpkgsMaxProposals = prefs.getInt(PreferenceConstants.P_RPM_LIST_MAX_PROPOSALS,
+				Integer.parseInt(PreferenceConstants.DP_RPM_LIST_MAX_PROPOSALS));
 		List<String[]> proposalsList = new ArrayList<>(list.size());
 		for (String listValue : list) {
 			String[] item = new String[2];
@@ -125,46 +126,46 @@ public class RpmPackageProposalsList {
 
 	private String getformattedRpmInformations() {
 		StringBuilder formatedInfoString = new StringBuilder();
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_NAME)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_NAME, PreferenceConstants.DP_RPMINFO_NAME)) {
 			formatedInfoString.append("<b>Name: </b>%{NAME}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_VERSION)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_VERSION, PreferenceConstants.DP_RPMINFO_VERSION)) {
 			formatedInfoString.append("<b>Version: </b>%{VERSION}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_RELEASE)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_RELEASE, PreferenceConstants.DP_RPMINFO_RELEASE)) {
 			formatedInfoString.append("<b>Release: </b>%{Release}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_SUMMARY)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_SUMMARY, PreferenceConstants.DP_RPMINFO_SUMMARY)) {
 			formatedInfoString.append("<b>Summary: </b>%{SUMMARY}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_LICENSE)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_LICENSE, PreferenceConstants.DP_RPMINFO_LICENSE)) {
 			formatedInfoString.append("<b>License: </b>%{LICENSE}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_GROUP)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_GROUP, PreferenceConstants.DP_RPMINFO_GROUP)) {
 			formatedInfoString.append("<b>Group: </b>%{GROUP}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_URL)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_URL, PreferenceConstants.DP_RPMINFO_URL)) {
 			formatedInfoString.append("<b>URL: </b>%{URL}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_INSTALLTIME)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_INSTALLTIME, PreferenceConstants.DP_RPMINFO_INSTALLTIME)) {
 			formatedInfoString.append("<b>Installation Date: </b>%{INSTALLTIME:date}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_DESCRIPTION)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_DESCRIPTION, PreferenceConstants.DP_RPMINFO_DESCRIPTION)) {
 			formatedInfoString.append("<b>Description: </b>%{DESCRIPTION}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_PACKAGER)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_PACKAGER, PreferenceConstants.DP_RPMINFO_PACKAGER)) {
 			formatedInfoString.append("<b>Packager: </b>%{PACKAGER}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_VENDOR)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_VENDOR, PreferenceConstants.DP_RPMINFO_VENDOR)) {
 			formatedInfoString.append("<b>Vendor: </b>%{VENDOR}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_SIZE)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_SIZE, PreferenceConstants.DP_RPMINFO_SIZE)) {
 			formatedInfoString.append("<b>Size: </b>%{SIZE} bytes<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_BUILDTIME)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_BUILDTIME, PreferenceConstants.DP_RPMINFO_BUILDTIME)) {
 			formatedInfoString.append("<b>Build Date: </b>%{BUILDTIME:date}<br>"); //$NON-NLS-1$
 		}
-		if (store.getBoolean(PreferenceConstants.P_RPMINFO_SOURCERPM)) {
+		if (prefs.getBoolean(PreferenceConstants.P_RPMINFO_SOURCERPM, PreferenceConstants.DP_RPMINFO_SOURCERPM)) {
 			formatedInfoString.append("<b>SRPM: </b>%{SOURCERPM}<br>"); //$NON-NLS-1$
 		}
 		return formatedInfoString.toString();
