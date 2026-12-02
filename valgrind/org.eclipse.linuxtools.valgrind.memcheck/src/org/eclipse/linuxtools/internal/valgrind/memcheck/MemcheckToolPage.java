@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2018 Red Hat, Inc.
+ * Copyright (c) 2008, 2026 Red Hat, Inc.
  * 
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -69,8 +69,8 @@ public class MemcheckToolPage extends AbstractLaunchConfigurationTab implements 
     private Version valgrindVersion;
     private CoreException ex = null;
 
-    private SelectionListener selectListener = SelectionListener.widgetSelectedAdapter(e -> updateLaunchConfigurationDialog());
-    private ModifyListener modifyListener = e -> updateLaunchConfigurationDialog();
+    private SelectionListener selectListener = SelectionListener.widgetSelectedAdapter(_ -> updateLaunchConfigurationDialog());
+    private ModifyListener modifyListener = _ -> updateLaunchConfigurationDialog();
 
     @Override
     public void createControl(Composite parent) {
@@ -141,7 +141,7 @@ public class MemcheckToolPage extends AbstractLaunchConfigurationTab implements 
 
         alignmentButton = new Button(alignmentTop, SWT.CHECK);
         alignmentButton.setText(Messages.getString("MemcheckToolPage.minimum_heap_block")); //$NON-NLS-1$
-		alignmentButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		alignmentButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkAlignmentEnablement();
 			updateLaunchConfigurationDialog();
 		}));
@@ -166,7 +166,7 @@ public class MemcheckToolPage extends AbstractLaunchConfigurationTab implements 
 
         mallocFillButton = new Button(mallocFillTop, SWT.CHECK);
         mallocFillButton.setText(Messages.getString("MemcheckToolPage.Malloc_Fill")); //$NON-NLS-1$
-		mallocFillButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		mallocFillButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkMallocFillEnablement();
 			updateLaunchConfigurationDialog();
 		}));
@@ -183,7 +183,7 @@ public class MemcheckToolPage extends AbstractLaunchConfigurationTab implements 
 
         freeFillButton = new Button(freeFillTop, SWT.CHECK);
         freeFillButton.setText(Messages.getString("MemcheckToolPage.Free_Fill")); //$NON-NLS-1$
-		freeFillButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		freeFillButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkFreeFillEnablement();
 			updateLaunchConfigurationDialog();
 		}));
@@ -217,7 +217,7 @@ public class MemcheckToolPage extends AbstractLaunchConfigurationTab implements 
         Button newButton = new Button(ignoreButtons, SWT.PUSH);
         newButton.setText(Messages.getString("MemcheckToolPage.New")); //$NON-NLS-1$
         newButton.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
-		newButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		newButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			handleIgnoreNewButtonPressed();
 			updateLaunchConfigurationDialog();
 		}));
@@ -225,7 +225,7 @@ public class MemcheckToolPage extends AbstractLaunchConfigurationTab implements 
         Button removeButton = new Button(ignoreButtons, SWT.PUSH);
         removeButton.setText(Messages.getString("MemcheckToolPage.Remove")); //$NON-NLS-1$
         removeButton.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
-		removeButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		removeButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			handleIgnoreRemoveButtonPressed();
 			updateLaunchConfigurationDialog();
 		}));

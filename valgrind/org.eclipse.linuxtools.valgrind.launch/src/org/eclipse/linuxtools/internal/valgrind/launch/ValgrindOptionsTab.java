@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2018 Red Hat, Inc. and others.
+ * Copyright (c) 2008, 2026 Red Hat, Inc. and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -117,8 +117,8 @@ public class ValgrindOptionsTab extends AbstractLaunchConfigurationTab {
 	}
 
 	private SelectionListener selectListener = SelectionListener
-			.widgetSelectedAdapter(e -> updateLaunchConfigurationDialog());
-    private ModifyListener modifyListener = e -> updateLaunchConfigurationDialog();
+			.widgetSelectedAdapter(_ -> updateLaunchConfigurationDialog());
+    private ModifyListener modifyListener = _ -> updateLaunchConfigurationDialog();
 
 
 
@@ -212,7 +212,7 @@ public class ValgrindOptionsTab extends AbstractLaunchConfigurationTab {
         }
         toolsCombo.setItems(names);
 
-        toolsCombo.addModifyListener(e -> {
+        toolsCombo.addModifyListener(_ -> {
 		    // user selected change, set defaults in new tool
 		    if (!isInitializing) {
 		        initDefaults = true;
@@ -327,7 +327,7 @@ public class ValgrindOptionsTab extends AbstractLaunchConfigurationTab {
         mainStackSizeTop.setLayout(mainStackSizeLayout);
         mainStackSizeButton = new Button(mainStackSizeTop, SWT.CHECK);
         mainStackSizeButton.setText(Messages.getString("ValgrindOptionsTab.Main_stack_size")); //$NON-NLS-1$
-		mainStackSizeButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		mainStackSizeButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkMainStackEnablement();
 			updateLaunchConfigurationDialog();
 		}));
@@ -380,7 +380,7 @@ public class ValgrindOptionsTab extends AbstractLaunchConfigurationTab {
         buttonTop.setLayoutData(new GridData(SWT.CENTER, SWT.BEGINNING, false, false));
 
         Button workspaceBrowseButton = createPushButton(buttonTop, Messages.getString("ValgrindOptionsTab.Workspace"), null);  //$NON-NLS-1$
-		workspaceBrowseButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		workspaceBrowseButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			ElementTreeSelectionDialog dialog = new ElementTreeSelectionDialog(getShell(), new WorkbenchLabelProvider(),
 					new WorkbenchContentProvider());
 			dialog.setTitle(Messages.getString("ValgrindOptionsTab.Select_a_Resource")); //$NON-NLS-1$
@@ -397,7 +397,7 @@ public class ValgrindOptionsTab extends AbstractLaunchConfigurationTab {
 			}
 		}));
         Button fileBrowseButton = createPushButton(buttonTop, Messages.getString("ValgrindOptionsTab.File_System"), null); //$NON-NLS-1$
-		fileBrowseButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		fileBrowseButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			String filePath = null;
 			FileDialog dialog = new FileDialog(getShell(), SWT.SAVE);
 			filePath = dialog.open();
@@ -407,7 +407,7 @@ public class ValgrindOptionsTab extends AbstractLaunchConfigurationTab {
 			}
 		}));
         Button removeButton = createPushButton(buttonTop, Messages.getString("ValgrindOptionsTab.Supp_remove"), null); //$NON-NLS-1$
-		removeButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		removeButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			int[] selected = suppFileList.getSelectionIndices();
 			if (selected.length > 0) {
 				suppFileList.remove(selected);

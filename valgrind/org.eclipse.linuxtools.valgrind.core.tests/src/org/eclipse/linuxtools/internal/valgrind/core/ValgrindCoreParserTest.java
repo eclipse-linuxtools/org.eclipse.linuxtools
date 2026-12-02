@@ -40,7 +40,7 @@ public class ValgrindCoreParserTest extends AbstractInlineDataTest {
 	@BeforeEach
 	public void setUp() {
 		launchMock = (ILaunch) Proxy.newProxyInstance(ILaunch.class.getClassLoader(),
-				new Class<?>[] { ILaunch.class }, (proxy, method, args) -> null);
+				new Class<?>[] { ILaunch.class }, (_, _, _) -> null);
 		file = new File(tmpfiles, VALGRIND_OUT1);
 	}
 

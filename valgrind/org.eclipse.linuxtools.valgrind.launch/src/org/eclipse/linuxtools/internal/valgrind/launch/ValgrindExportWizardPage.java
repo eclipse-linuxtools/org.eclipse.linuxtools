@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2018 Red Hat, Inc.
+ * Copyright (c) 2009, 2026 Red Hat, Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -99,13 +99,13 @@ public class ValgrindExportWizardPage extends WizardPage {
         Button selectAllButton = new Button(selectAllNoneTop, SWT.NONE);
         selectAllButton.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
         selectAllButton.setText(Messages.getString("ValgrindExportWizardPage.Select_all")); //$NON-NLS-1$
-		selectAllButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> viewer.setAllChecked(true)));
+		selectAllButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> viewer.setAllChecked(true)));
 
         Button deselectAllButton = new Button(selectAllNoneTop, SWT.NONE);
         deselectAllButton.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
         deselectAllButton.setText(Messages.getString("ValgrindExportWizardPage.Deselect_all")); //$NON-NLS-1$
 		deselectAllButton
-				.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> viewer.setAllChecked(false)));
+				.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> viewer.setAllChecked(false)));
 
         createDestinationGroup(top);
 
@@ -141,11 +141,11 @@ public class ValgrindExportWizardPage extends WizardPage {
 
         destText = new Text(destGroup, SWT.BORDER);
         destText.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
-        destText.addModifyListener(e -> setPageComplete(isValid()));
+        destText.addModifyListener(_ -> setPageComplete(isValid()));
 
         Button browseButton = new Button(destGroup, SWT.PUSH);
         browseButton.setText(Messages.getString("ValgrindExportWizardPage.Browse")); //$NON-NLS-1$
-		browseButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		browseButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			// Prompt for output directory
 			Shell parent = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
 			DirectoryDialog dialog = new DirectoryDialog(parent);

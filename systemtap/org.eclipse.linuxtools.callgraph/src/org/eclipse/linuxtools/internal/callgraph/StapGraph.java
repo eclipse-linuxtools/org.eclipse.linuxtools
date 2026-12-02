@@ -178,7 +178,7 @@ public class StapGraph extends Graph {
         this.addMouseListener(mListener);
         this.addKeyListener(new StapGraphKeyListener(this));
         this.addMouseWheelListener(new StapGraphMouseWheelListener(this));
-        this.addDisposeListener(e -> {
+        this.addDisposeListener(_ -> {
             if (proj != null) {
                 proj.cancel();
             }
