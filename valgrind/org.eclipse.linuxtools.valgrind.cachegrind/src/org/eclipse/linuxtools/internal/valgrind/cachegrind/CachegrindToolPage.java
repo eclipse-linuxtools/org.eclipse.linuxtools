@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2018 Red Hat, Inc.
+ * Copyright (c) 2009, 2026 Red Hat, Inc.
  * 
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -49,8 +49,8 @@ public class CachegrindToolPage extends AbstractLaunchConfigurationTab
     private Button l2Button;
 
     private boolean isInitializing = false;
-    private SelectionListener selectListener = SelectionListener.widgetSelectedAdapter(e -> updateLaunchConfigurationDialog());
-    private ModifyListener modifyListener = e -> updateLaunchConfigurationDialog();
+    private SelectionListener selectListener = SelectionListener.widgetSelectedAdapter(_ -> updateLaunchConfigurationDialog());
+    private ModifyListener modifyListener = _ -> updateLaunchConfigurationDialog();
 
     @Override
     public void createControl(Composite parent) {
@@ -76,7 +76,7 @@ public class CachegrindToolPage extends AbstractLaunchConfigurationTab
         // I1 Cache
         i1Button = new Button(cacheGroup, SWT.CHECK);
         i1Button.setText(Messages.getString("CachegrindToolPage.I1_Cache")); //$NON-NLS-1$
-		i1Button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		i1Button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkI1Enablement();
 			updateLaunchConfigurationDialog();
 		}));
@@ -110,7 +110,7 @@ public class CachegrindToolPage extends AbstractLaunchConfigurationTab
         // D1 Cache
         d1Button = new Button(cacheGroup, SWT.CHECK);
         d1Button.setText(Messages.getString("CachegrindToolPage.D1_Cache")); //$NON-NLS-1$
-		d1Button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		d1Button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkD1Enablement();
 			updateLaunchConfigurationDialog();
 		}));
@@ -144,7 +144,7 @@ public class CachegrindToolPage extends AbstractLaunchConfigurationTab
         // D1 Cache
         l2Button = new Button(cacheGroup, SWT.CHECK);
         l2Button.setText(Messages.getString("CachegrindToolPage.L2_Cache")); //$NON-NLS-1$
-		l2Button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		l2Button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			checkL2Enablement();
 			updateLaunchConfigurationDialog();
 		}));

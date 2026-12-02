@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2018 IBM Corporation and others.
+ * Copyright (c) 2011, 2026 IBM Corporation and others.
  * 
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -40,8 +40,8 @@ public class HelgrindToolPage extends AbstractLaunchConfigurationTab implements 
 
     private boolean isInitializing = false;
 
-    private SelectionListener selectListener = SelectionListener.widgetSelectedAdapter(e -> updateLaunchConfigurationDialog());
-    private ModifyListener modifyListener = e -> updateLaunchConfigurationDialog();
+    private SelectionListener selectListener = SelectionListener.widgetSelectedAdapter(_ -> updateLaunchConfigurationDialog());
+    private ModifyListener modifyListener = _ -> updateLaunchConfigurationDialog();
 
     @Override
     public void createControl(Composite parent) {

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2018 Red Hat, Inc.
+ * Copyright (c) 2009, 2026 Red Hat, Inc.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -723,7 +723,7 @@ public class CallgraphView extends SystemTapView {
                 Button setLimit = new Button(sh, SWT.PUSH);
                 setLimit.setText(Messages.getString("CallgraphView.SetValues")); //$NON-NLS-1$
                 setLimit.setLayoutData(new GridData(SWT.CENTER, SWT.DEFAULT, true, false));
-				setLimit.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+				setLimit.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 					boolean redraw = false;
 					if (limit.getSelection() >= 0 && buffer.getSelection() >= 0) {
 						g.setMaxNodes(limit.getSelection());
