@@ -84,9 +84,7 @@ public final class ChartFactory {
             // data
             for (int i = 0; i < valFields.size(); i++) {
                 for (int j = 0; j < objects.length; j++) {
-                    Number num = valFields.get(i).getNumber(objects[j]);
-                    double longVal = num.doubleValue();
-                    doubleValues[j][i] = longVal + 1;
+                    doubleValues[j][i] = valFields.get(i).getNumber(objects[j]).doubleValue();
                 }
             }
 

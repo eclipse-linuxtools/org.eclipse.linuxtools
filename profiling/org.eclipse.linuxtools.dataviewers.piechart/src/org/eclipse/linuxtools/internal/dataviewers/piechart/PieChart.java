@@ -1,6 +1,6 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2021 IBM Corporation and others.
- * 
+ * Copyright (c) 2012, 2026 IBM Corporation and others.
+ *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
  * which is available at https://www.eclipse.org/legal/epl-2.0/
@@ -16,55 +16,67 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.linuxtools.dataviewers.piechart.IColorsConstants;
-import org.eclipse.swt.events.PaintListener;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.PaintEvent;
 import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.graphics.Font;
+import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Listener;
+import org.eclipse.swtchart.Chart;
 import org.eclipse.swtchart.IAxis;
 import org.eclipse.swtchart.IBarSeries;
+import org.eclipse.swtchart.ICircularSeries;
 import org.eclipse.swtchart.ISeries;
 import org.eclipse.swtchart.ITitle;
+import org.eclipse.swtchart.LineStyle;
+import org.eclipse.swtchart.Range;
 import org.eclipse.swtchart.extensions.charts.InteractiveChart;
+import org.eclipse.swtchart.model.Node;
 
+/**
+ * A chart showing one pie per x-axis category, side by side. Each pie is drawn by a separate
+ * SWTChart {@link Chart} holding a single PIE series, placed in this chart's plot area. The data
+ * stays in this chart as invisible bar series (one per slice), so the legend, the x-axis
+ * categories and their range keep working as for any other chart.
+ */
 public class PieChart extends InteractiveChart {
 
-    protected List<RGB> colorList = new ArrayList<>();
+    private static final String PIE_SERIES_ID = "pie"; //$NON-NLS-1$
+    private static final String FONT = "Arial"; //$NON-NLS-1$
+
     private Color[] customColors = null;
-    private PieChartPaintListener pieChartPaintListener;
+
+    private final Composite pieArea;
+    private final List<Chart> pies = new ArrayList<>();
+    /** Index of the category shown by the first pie in {@link #pies}. */
+    private int firstPie;
+    private Range shownRange;
+    private boolean updateScheduled;
+
+    private final Listener mouseForwarder = this::forwardMouseEvent;
 
     public PieChart(Composite parent, int style) {
         super(parent, style);
-        // Hide all original axes and plot area
+        // Hide all original axes, including their grid which would show between the pies
         for (IAxis axis : getAxisSet().getAxes()) {
             axis.getTitle().setVisible(false);
+            axis.getTick().setVisible(false);
+            axis.getGrid().setStyle(LineStyle.NONE);
         }
-        getPlotArea().getControl().setVisible(false);
-        // Make the title draw after the pie-chart itself so we can modify the title
-        // to center over the pie-chart area
-        ITitle title = getTitle();
-        // Underlying SWT Chart implementation changes from the title being a Control to just
-        // a PaintListener.  In the Control class case, we can move it's location to
-        // center over a PieChart, but in the latter case, we need to alter the title
-        // with blanks in the PieChartPaintListener and have the title paint after it
-        // once the title has been altered.
-        if (title instanceof Control) {
-            addPaintListener(pieChartPaintListener = new PieChartPaintListener(this));
-        } else {
-            removePaintListener((PaintListener)title);
-            addPaintListener(pieChartPaintListener = new PieChartPaintListener(this));
-            addPaintListener((PaintListener)title);
-        }
+        pieArea = (Composite) getPlotArea().getControl();
+
+        addPaintListener(this::paintPieChart);
+
         IAxis xAxis = getAxisSet().getXAxis(0);
         xAxis.enableCategory(true);
-        xAxis.setCategorySeries(new String[]{""}); //$NON-NLS-1$
-    }
-
-    @Override
-    public void addPaintListener(PaintListener listener) {
-        if (!listener.getClass().getName().startsWith("org.eclipse.swtchart.internal.axis")) { //$NON-NLS-1$
-            super.addPaintListener(listener);
-        }
+        xAxis.setCategorySeries(new String[] { "" }); //$NON-NLS-1$
     }
 
     /**
@@ -93,17 +105,16 @@ public class PieChart extends InteractiveChart {
         int size = Math.min(labels.length, val.length);
         for (int i = 0; i < size; i++) {
             IBarSeries<?> s = (IBarSeries<?>) this.getSeriesSet().createSeries(ISeries.SeriesType.BAR, labels[i]);
-            double[] d = new double[val[i].length];
-            for (int j = 0; j < val[i].length; j++) {
-                d[j] = val[i][j];
-            }
-            s.setXSeries(d);
+            s.setXSeries(val[i].clone());
             if (customColors != null) {
                 s.setBarColor(customColors[i % customColors.length]);
             } else {
-                s.setBarColor(new Color(sliceColor(i)));
+                s.setBarColor(new Color(IColorsConstants.COLORS[i % IColorsConstants.COLORS.length]));
             }
+            // The pies are drawn by the child charts; the bar series only feed the legend.
+            s.setVisible(false);
         }
+        updatePies();
     }
 
     /**
@@ -126,27 +137,31 @@ public class PieChart extends InteractiveChart {
         }
     }
 
-    protected RGB sliceColor(int i) {
-        if (colorList.size() > i) {
-            return colorList.get(i);
-        }
-
-        RGB next = IColorsConstants.COLORS[i % IColorsConstants.COLORS.length];
-        colorList.add(next);
-        return next;
-    }
-
     /**
      * Given a set of 2D pixel coordinates (typically those of a mouse cursor), return the
      * index of the given pie's slice that those coordinates reside in.
      * @param pieIndex The index of the pie to get the slice of.
-     * @param x The x-coordinate to test.
-     * @param y The y-coordinate to test.
-     * @return The slice that contains the point with coordinates (x,y).
+     * @param x The x-coordinate to test, relative to this chart.
+     * @param y The y-coordinate to test, relative to this chart.
+     * @return The slice that contains the point with coordinates (x,y), or -1 if there is none.
      * @since 2.0
      */
     public int getSliceIndexFromPosition(int pieIndex, int x, int y) {
-        return pieChartPaintListener.getSliceIndexFromPosition(pieIndex, x, y);
+        int index = pieIndex - firstPie;
+        if (index < 0 || index >= pies.size()) {
+            return -1;
+        }
+        Chart pie = pies.get(index);
+        ISeries<?> series = pie.getSeriesSet().getSeries(PIE_SERIES_ID);
+        if (!(series instanceof ICircularSeries<?> circular)) {
+            return -1;
+        }
+        Point p = getDisplay().map(this, pie.getPlotArea().getControl(), x, y);
+        Node node = circular.getPieSliceFromPosition(p.x, p.y);
+        if (node == null || node == circular.getRootNode()) {
+            return -1;
+        }
+        return Integer.parseInt(node.getId());
     }
 
     /**
@@ -163,5 +178,173 @@ public class PieChart extends InteractiveChart {
             max += series[i].getXSeries()[pieIndex];
         }
         return series[sliceIndex].getXSeries()[pieIndex] / max * 100;
+    }
+
+    /**
+     * Shows one pie for each category in the x-axis range, creating or disposing child charts as
+     * needed, and fills them with the current data.
+     */
+    private void updatePies() {
+        if (isDisposed()) {
+            return;
+        }
+        ISeries<?>[] series = getSeriesSet().getSeries();
+        IAxis xAxis = getAxisSet().getXAxis(0);
+        String[] names = xAxis.getCategorySeries();
+        Range range = xAxis.getRange();
+        shownRange = range;
+
+        int first = 0;
+        int count = 0;
+        if (series.length > 0) {
+            first = Math.max(0, (int) range.lower);
+            int last = Math.min(names.length - 1, (int) range.upper);
+            count = Math.max(0, last - first + 1);
+        }
+        firstPie = first;
+
+        boolean relayout = pies.size() != count;
+        while (pies.size() > count) {
+            pies.remove(pies.size() - 1).dispose();
+        }
+        while (pies.size() < count) {
+            pies.add(createPie());
+        }
+
+        String[] ids = new String[series.length];
+        Color[] colors = new Color[series.length];
+        for (int j = 0; j < series.length; j++) {
+            ids[j] = String.valueOf(j);
+            colors[j] = ((IBarSeries<?>) series[j]).getBarColor();
+        }
+        for (int i = 0; i < count; i++) {
+            Chart pie = pies.get(i);
+            double[] values = new double[series.length];
+            double total = 0;
+            for (int j = 0; j < series.length; j++) {
+                double[] d = series[j].getXSeries();
+                values[j] = d != null && d.length > first + i ? d[first + i] : 0;
+                total += values[j];
+            }
+            // A circular series only ever adds nodes, so replace it to change the data.
+            if (pie.getSeriesSet().getSeries(PIE_SERIES_ID) != null) {
+                pie.getSeriesSet().deleteSeries(PIE_SERIES_ID);
+            }
+            // An empty pie gets no series; paintEmptyPie draws its outline instead.
+            if (total > 0) {
+                ICircularSeries<?> circular = (ICircularSeries<?>) pie.getSeriesSet()
+                        .createSeries(ISeries.SeriesType.PIE, PIE_SERIES_ID);
+                circular.setSeries(ids, values);
+                for (int j = 0; j < ids.length; j++) {
+                    circular.setColor(ids[j], colors[j]);
+                }
+            }
+            pie.getTitle().setText(names[first + i]);
+            pie.redraw();
+        }
+
+        if (relayout) {
+            pieArea.setLayout(newPieLayout(count));
+            pieArea.layout(true);
+        }
+        redraw();
+    }
+
+    private Chart createPie() {
+        Chart pie = new Chart(pieArea, SWT.NONE);
+        pie.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+        pie.setBackground(pieArea.getBackground());
+        pie.getPlotArea().setBackground(pieArea.getBackground());
+        pie.getLegend().setVisible(false);
+        for (IAxis axis : pie.getAxisSet().getAxes()) {
+            axis.getTitle().setVisible(false);
+            axis.getTick().setVisible(false);
+            axis.getGrid().setStyle(LineStyle.NONE);
+        }
+        ITitle title = pie.getTitle();
+        title.setForeground(getDisplay().getSystemColor(SWT.COLOR_BLACK));
+        pie.getPlotArea().getControl().addPaintListener(e -> paintEmptyPie(pie, e.gc));
+        // Mouse listeners are registered on this chart, so pass on what happens over the pies.
+        for (Control c : new Control[] { pie, pie.getPlotArea().getControl() }) {
+            c.addListener(SWT.MouseMove, mouseForwarder);
+            c.addListener(SWT.MouseEnter, mouseForwarder);
+            c.addListener(SWT.MouseExit, mouseForwarder);
+        }
+        return pie;
+    }
+
+    private static GridLayout newPieLayout(int columns) {
+        GridLayout layout = new GridLayout(Math.max(1, columns), true);
+        layout.marginWidth = 0;
+        layout.marginHeight = 0;
+        layout.horizontalSpacing = 0;
+        layout.verticalSpacing = 0;
+        return layout;
+    }
+
+    /**
+     * Draws the outline of a pie whose values are all zero, at the size SWTChart would give it.
+     */
+    private static void paintEmptyPie(Chart pie, GC gc) {
+        if (pie.getSeriesSet().getSeries(PIE_SERIES_ID) != null) {
+            return;
+        }
+        Point size = pie.getPlotArea().getControl().getSize();
+        // SWTChart keeps a 5% margin around a single level pie.
+        int diameter = (int) (Math.min(size.x, size.y) / 1.05);
+        gc.setForeground(gc.getDevice().getSystemColor(SWT.COLOR_BLACK));
+        gc.setLineWidth(1);
+        gc.drawOval((size.x - diameter) / 2, (size.y - diameter) / 2, diameter, diameter);
+    }
+
+    private void forwardMouseEvent(Event e) {
+        Event event = new Event();
+        event.widget = this;
+        event.time = e.time;
+        event.stateMask = e.stateMask;
+        Point p = getDisplay().map((Control) e.widget, this, e.x, e.y);
+        event.x = p.x;
+        event.y = p.y;
+        notifyListeners(e.type, event);
+    }
+
+    private void paintPieChart(PaintEvent e) {
+        // The x-axis range is changed by clients after the data, so follow it here.
+        Range range = getAxisSet().getXAxis(0).getRange();
+        if (!updateScheduled && (shownRange == null || range.lower != shownRange.lower
+                || range.upper != shownRange.upper)) {
+            updateScheduled = true;
+            getDisplay().asyncExec(() -> {
+                updateScheduled = false;
+                updatePies();
+            });
+        }
+
+        GC gc = e.gc;
+        if (getSeriesSet().getSeries().length == 0) {
+            Rectangle bounds = gc.getClipping();
+            drawText(gc, "No data", 15, bounds.width / 2, bounds.height / 2, SWT.CENTER); //$NON-NLS-1$
+            return;
+        }
+        if (getLegend().isVisible()) {
+            Rectangle legendBounds = ((Control) getLegend()).getBounds();
+            String text = getAxisSet().getXAxis(0).getTitle().getText();
+            drawText(gc, text, 10, legendBounds.x + legendBounds.width / 2, legendBounds.y, SWT.BOTTOM);
+        }
+    }
+
+    /**
+     * Draws bold text centered horizontally on centerX. With vAlign SWT.CENTER the text is
+     * centered vertically on y, with SWT.BOTTOM it ends at y.
+     */
+    private static void drawText(GC gc, String text, int size, int centerX, int y, int vAlign) {
+        Font oldFont = gc.getFont();
+        Font font = new Font(gc.getDevice(), FONT, size, SWT.BOLD);
+        gc.setForeground(gc.getDevice().getSystemColor(SWT.COLOR_BLACK));
+        gc.setFont(font);
+        Point textSize = gc.textExtent(text);
+        gc.drawText(text, centerX - textSize.x / 2, vAlign == SWT.BOTTOM ? y - textSize.y : y - textSize.y / 2, true);
+        gc.setFont(oldFont);
+        font.dispose();
     }
 }
