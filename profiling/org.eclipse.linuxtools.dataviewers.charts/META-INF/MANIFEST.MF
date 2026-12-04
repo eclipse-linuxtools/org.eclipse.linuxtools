@@ -12,8 +12,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Export-Package: org.eclipse.linuxtools.dataviewers.charts.actions,
  org.eclipse.linuxtools.dataviewers.charts.provider
-Import-Package: org.eclipse.linuxtools.dataviewers.piechart,
- org.eclipse.linuxtools.internal.dataviewers.piechart,
+Import-Package: org.eclipse.linuxtools.internal.dataviewers.piechart,
  org.eclipse.swtchart,
  org.eclipse.swtchart.extensions.charts
 Bundle-Localization: plugin
