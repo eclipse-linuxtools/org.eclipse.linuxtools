@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2018 IBM Corporation and others.
+ * Copyright (c) 2010, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -19,12 +19,7 @@ import org.eclipse.linuxtools.internal.systemtap.graphing.ui.charts.listeners.Ch
 import org.eclipse.linuxtools.internal.systemtap.graphing.ui.preferences.GraphingPreferenceConstants;
 import org.eclipse.linuxtools.systemtap.graphing.core.adapters.IAdapter;
 import org.eclipse.linuxtools.systemtap.graphing.ui.charts.AbstractChartBuilder;
-import org.eclipse.swt.events.PaintListener;
-import org.eclipse.swt.graphics.Font;
-import org.eclipse.swt.graphics.Point;
-import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.swt.widgets.Control;
 import org.eclipse.swtchart.IAxis;
 import org.eclipse.swtchart.ISeries;
 import org.eclipse.swtchart.ITitle;
@@ -37,7 +32,6 @@ import org.eclipse.swtchart.Range;
  */
 public abstract class AbstractChartWithAxisBuilder extends AbstractChartBuilder {
 
-    private PaintListener titleBoundsPaintListener;
     private double defaultMargin = 0.04;
     /**
      * @return The size of the chart's left margin.
@@ -118,63 +112,7 @@ public abstract class AbstractChartWithAxisBuilder extends AbstractChartBuilder 
     @Override
     protected void createChart() {
         super.createChart();
-        applyTitleBoundsListener();
 		chartMouseMoveListener = new ChartWithAxisMouseMoveListener(chart, chart.getPlotArea().getControl());
-    }
-
-    /**
-     * After this method is called, the chart's title will (from then on) be centered with the plot area.
-     * @since 3.0
-     */
-    protected void applyTitleBoundsListener() {
-        ITitle title = chart.getTitle();
-        // Underlying SWT Chart implementation changes from the title being a Control to just
-        // a PaintListener.  In the Control class case, we can move it's location to
-        // center over a PieChart, but in the latter case, we need to alter the title
-        // with blanks in the PaintListener and have the title paint after it
-        // once the title has been altered.
-        if (title instanceof Control) {
-			titleBoundsPaintListener = _ -> {
-			    Rectangle bounds = chart.getPlotArea().getBounds();
-			    Control title1 = (Control) chart.getTitle();
-			    Rectangle titleBounds = title1.getBounds();
-			    title1.setLocation(new Point(bounds.x + (bounds.width - titleBounds.width) / 2, title1.getLocation().y));
-			};
-            chart.addPaintListener(titleBoundsPaintListener);
-        } else {
-            // move title paint listener to end
-            chart.removePaintListener((PaintListener)title);
-            titleBoundsPaintListener = e -> {
-			    ITitle title1 = chart.getTitle();
-			    Font font = title1.getFont();
-			    Font oldFont = e.gc.getFont();
-			    e.gc.setFont(font);
-			    Control legend = (Control)chart.getLegend();
-			    Rectangle legendBounds = legend.getBounds();
-			    int adjustment = legendBounds.width - 15;
-			    Point blankSize = e.gc.textExtent(" "); //$NON-NLS-1$
-			    int numBlanks = ((adjustment / blankSize.x) >> 1) << 1;
-			    String text = title1.getText().trim();
-			    for (int i = 0; i < numBlanks; ++i) {
-			        text += " "; //$NON-NLS-1$
-			    }
-			    e.gc.setFont(oldFont);
-			    title1.setText(text);
-			};
-            chart.addPaintListener(titleBoundsPaintListener);
-            chart.addPaintListener((PaintListener)title);
-        }
-    }
-
-    /**
-     * Removes the chart's paint listener for repositioning the title, if one has been applied.
-     * @since 3.0
-     */
-    protected void removeTitleBoundsListener() {
-        if (titleBoundsPaintListener != null) {
-            chart.removePaintListener(titleBoundsPaintListener);
-            titleBoundsPaintListener = null;
-        }
     }
 
     /**
