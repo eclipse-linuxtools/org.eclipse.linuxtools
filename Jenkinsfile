@@ -25,6 +25,13 @@ spec:
       limits:
         memory: "2Gi"
         cpu: "1"
+    volumeMounts:
+    - name: settings-xml
+      mountPath: /home/jenkins/.m2/settings.xml
+      subPath: settings.xml
+      readOnly: true
+    - name: m2-repo
+      mountPath: /home/jenkins/.m2/repository
   - name: jnlp
     volumeMounts:
     - name: volume-known-hosts
@@ -59,7 +66,7 @@ spec:
 				container('container') {
 				withCredentials([file(credentialsId: 'secret-subkeys.asc', variable: 'KEYRING'),string(credentialsId: 'gpg-passphrase', variable: 'MAVEN_GPG_PASSPHRASE') ]) {
 					wrap([$class: 'Xvnc', useXauthority: true]) {
-						sh '''mvn -e -Psign -Dmaven.test.failure.ignore=true -ntp -Ddash.fail=true -Dtycho.pgp.signer.bc.secretKeys="${KEYRING}" clean verify'''
+						sh '''mvn -e -s /home/jenkins/.m2/settings.xml -Dmaven.repo.local=/home/jenkins/.m2/repository -Psign -Dmaven.test.failure.ignore=true -ntp -Ddash.fail=true -Dtycho.pgp.signer.bc.secretKeys="${KEYRING}" clean verify'''
 					}
 				}}
 			}
