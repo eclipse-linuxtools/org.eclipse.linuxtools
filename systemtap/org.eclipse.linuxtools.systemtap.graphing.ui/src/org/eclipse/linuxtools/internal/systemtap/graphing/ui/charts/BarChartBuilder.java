@@ -1,5 +1,5 @@
 /****************************************************************
- * Copyright (c) 2006, 2018 IBM Corporation and others.
+ * Copyright (c) 2006, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -41,7 +41,6 @@ public class BarChartBuilder extends AbstractChartWithAxisBuilder {
     @Override
     protected void createChart() {
         this.chart = new BarChart(this, getStyle());
-        applyTitleBoundsListener();
 		chartMouseMoveListener = new BarChartMouseMoveListener((BarChart) chart, chart.getPlotArea().getControl());
     }
 
