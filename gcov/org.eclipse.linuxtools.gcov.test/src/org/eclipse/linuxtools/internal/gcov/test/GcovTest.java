@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2018 STMicroelectronics and others.
+ * Copyright (c) 2011, 2026 STMicroelectronics and others.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -223,13 +223,11 @@ public abstract class GcovTest extends AbstractTest {
         csvAction.getExporter().setFilePath(s);
         csvAction.export();
 
-        while (true) {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {}
-            if (Job.getJobManager().find(STExportToCSVAction.EXPORT_TO_CSV_JOB_FAMILY).length == 0) {
-                break;
-            }
+        try {
+            Job.getJobManager().join(STExportToCSVAction.EXPORT_TO_CSV_JOB_FAMILY, null);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            fail("Interrupted while waiting for the CSV export");
         }
 
         if (testProducedReference) {

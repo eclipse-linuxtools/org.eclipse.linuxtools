@@ -1130,6 +1130,15 @@ public class TestCreateSystemtapScript {
         assertFalse(lastButton.isEnabled());
     }
 
+    /**
+     * Runs the runnables queued with asyncExec so far.
+     */
+    private static void flushDisplay() {
+        UIThreadRunnable.syncExec(() -> {
+            // nothing to do
+        });
+    }
+
     private static double getAxisScale(AbstractChartBuilder cb, boolean isXAxis) {
         return isXAxis ? cb.getScale() : cb.getScaleY();
     }
@@ -1184,9 +1193,8 @@ public class TestCreateSystemtapScript {
         // Zoom in with the Scale control.
         int controlRange = zoomScale.getMaximum() - zoomScale.getMinimum();
         zoomScale.setValue(zoomScale.getValue() + controlRange / 2 * flipSign);
-        // Note: the charts need some time to be updated after using the scale/slider controls.
-        // Sleeping for a brief moment is faster than using a bot wait condition.
-        bot.sleep(100);
+        // Note: the charts are updated in an asyncExec after using the scale/slider controls.
+        flushDisplay();
         range2 = axis.getRange();
         assertTrue(range2.upper - range2.lower < range.upper - range.lower && getAxisScale(cb, isXAxis) < scale && scrollBar.getThumb() < thumb);
 
@@ -1194,7 +1202,7 @@ public class TestCreateSystemtapScript {
         thumb = scrollBar.getThumb();
         scale = getAxisScale(cb, isXAxis);
         zoomScale.setValue(zoomScale.getValue() - controlRange / 4 * flipSign);
-        bot.sleep(100);
+        flushDisplay();
         range2 = axis.getRange();
         assertTrue(range2.upper - range2.lower > range.upper - range.lower && getAxisScale(cb, isXAxis) > scale && scrollBar.getThumb() > thumb);
 
@@ -1203,13 +1211,13 @@ public class TestCreateSystemtapScript {
         thumb = scrollBar.getThumb();
         controlRange = scrollBar.getMaximum() - scrollBar.getThumb() - scrollBar.getMinimum();
         scrollBar.setSelection(controlRange / 2);
-        bot.sleep(100);
+        flushDisplay();
         assertEquals(scrollBar.getThumb(), thumb);
 
         // Scroll towards origin.
         range = axis.getRange();
         scrollBar.setSelection(scrollBar.getSelection() - controlRange / 4 * flipSign);
-        bot.sleep(100);
+        flushDisplay();
         range2 = axis.getRange();
         assertTrue(range2.upper - range2.lower == range.upper - range.lower && range2.upper < range.upper && getAxisScroll(cb, isXAxis) < scroll);
 
@@ -1217,7 +1225,7 @@ public class TestCreateSystemtapScript {
         range = range2;
         scroll = getAxisScroll(cb, isXAxis);
         scrollBar.setSelection(scrollBar.getSelection() + controlRange / 8 * flipSign);
-        bot.sleep(100);
+        flushDisplay();
         range2 = axis.getRange();
         assertTrue(range2.upper - range2.lower == range.upper - range.lower && range2.upper > range.upper && getAxisScroll(cb, isXAxis) > scroll);
     }
@@ -1292,9 +1300,22 @@ public class TestCreateSystemtapScript {
 				});
             }
 
-            bot.sleep(500); // Give some time for the tooltip to appear/change
-            if (expectedTooltip.equals(cb.getMouseMessage()) == shellShouldExist) {
+            // Give some time for the tooltip to appear/change
+            try {
+                bot.waitUntil(new DefaultCondition() {
+                    @Override
+                    public boolean test() {
+                        return expectedTooltip.equals(cb.getMouseMessage()) == shellShouldExist;
+                    }
+
+                    @Override
+                    public String getFailureMessage() {
+                        return "Tooltip did not change";
+                    }
+                }, 500, 20);
                 return;
+            } catch (TimeoutException e) {
+                // move the mouse again
             }
         }
 

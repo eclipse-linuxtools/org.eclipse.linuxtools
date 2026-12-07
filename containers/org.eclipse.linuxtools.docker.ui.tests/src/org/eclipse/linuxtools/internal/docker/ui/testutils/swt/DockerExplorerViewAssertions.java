@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2015, 2018 Red Hat.
+ * Copyright (c) 2015, 2026 Red Hat.
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -15,6 +15,7 @@ package org.eclipse.linuxtools.internal.docker.ui.testutils.swt;
 
 import org.assertj.core.api.AbstractAssert;
 import org.eclipse.linuxtools.internal.docker.ui.views.DockerExplorerView;
+import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 
 /**
  * Custom assertions on an {@link DockerExplorerView}.
@@ -31,14 +32,9 @@ public class DockerExplorerViewAssertions extends AbstractAssert<DockerExplorerV
 
 	public DockerExplorerViewAssertions isEmpty() {
 		isNotNull();
-		try {
-			// let's make sure changes in the UI were taken into account before
-			// performing assertions
-			Thread.sleep(200);
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-		}
-		if(actual.isShowingConnectionsPane()) {
+		// the view switches panes in asyncExec runnables, so read its state
+		// on the UI thread once those ran
+		if (UIThreadRunnable.syncExec(actual::isShowingConnectionsPane)) {
 			failWithMessage("Expected Docker Explorer View to show the explanation pane but it did not");
 		}
 		return this;
@@ -46,7 +42,7 @@ public class DockerExplorerViewAssertions extends AbstractAssert<DockerExplorerV
 
 	public DockerExplorerViewAssertions isNotEmpty() {
 		isNotNull();
-		if(!actual.isShowingConnectionsPane()) {
+		if (!UIThreadRunnable.syncExec(actual::isShowingConnectionsPane)) {
 			failWithMessage("Expected Docker Explorer View to show the connections pane but it did not");
 		}
 		return this;
