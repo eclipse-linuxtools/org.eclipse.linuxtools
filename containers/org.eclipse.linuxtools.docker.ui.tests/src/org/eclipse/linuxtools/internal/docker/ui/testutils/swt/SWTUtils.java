@@ -128,10 +128,31 @@ public class SWTUtils {
 	 * @throws InterruptedException
 	 */
 	public static void waitForJobsToComplete() {
-		wait(200, TimeUnit.MILLISECONDS);
-		while (!Job.getJobManager().isIdle()) {
-			wait(200, TimeUnit.MILLISECONDS);
-		}
+		// run the pending asyncExec runnables first, since they may schedule
+		// the jobs to wait for
+		flushDisplay();
+		new SWTBot().waitUntil(new DefaultCondition() {
+
+			@Override
+			public boolean test() {
+				return Job.getJobManager().isIdle();
+			}
+
+			@Override
+			public String getFailureMessage() {
+				return "Jobs did not complete in time";
+			}
+		}, TimeUnit.SECONDS.toMillis(30), 50);
+	}
+
+	/**
+	 * Runs all the runnables queued with {@link Display#asyncExec(Runnable)}
+	 * so far, by waiting for an empty runnable queued after them.
+	 */
+	public static void flushDisplay() {
+		Display.getDefault().syncExec(() -> {
+			// nothing to do
+		});
 	}
 
 	/**
@@ -286,22 +307,6 @@ public class SWTUtils {
 		return Stream.iterate(0, i -> i + 1).limit(table.rowCount()).map(rowNumber -> table.getTableItem(rowNumber))
 				.filter(rowItem -> Stream.iterate(0, j -> j + 1).limit(table.columnCount())
 						.map(colNum -> rowItem.getText(colNum)).anyMatch(colValue -> colValue.contains(name))).findFirst().orElse(null);
-	}
-
-	/**
-	 * Waits for the given duration
-	 *
-	 * @param duration
-	 *            the duration
-	 * @param unit
-	 *            the duration unit
-	 */
-	public static void wait(final int duration, final TimeUnit unit) {
-		try {
-			Thread.sleep(unit.toMillis(duration));
-		} catch (InterruptedException e) {
-			fail("Failed to wait for a " + unit.toMillis(duration) + "ms", e);
-		}
 	}
 
 	/**

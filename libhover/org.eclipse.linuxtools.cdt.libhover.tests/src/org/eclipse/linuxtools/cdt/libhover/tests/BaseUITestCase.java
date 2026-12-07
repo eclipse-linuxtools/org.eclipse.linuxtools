@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2006, 2018 Wind River Systems, Inc. and others.
+ * Copyright (c) 2006, 2026 Wind River Systems, Inc. and others.
  * 
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -56,25 +56,13 @@ public class BaseUITestCase {
 
     @AfterEach
     public void tearDown() throws Exception {
-        runEventQueue(0);
+        runEventQueue();
         ResourceHelper.cleanUp();
     }
 
-    protected void runEventQueue(int time) {
-        final long endTime= System.currentTimeMillis() + time;
-        while (true) {
-            while (Display.getCurrent().readAndDispatch()) {
-                //
-            }
-            long diff= endTime - System.currentTimeMillis();
-            if (diff <= 0) {
-                break;
-            }
-            try {
-                Thread.sleep(Math.min(20, diff));
-            } catch (InterruptedException e) {
-                return;
-            }
+    protected void runEventQueue() {
+        while (Display.getCurrent().readAndDispatch()) {
+            //
         }
     }
 
